@@ -1,4 +1,4 @@
-//! Config file (`~/.config/hyperscreen/config.toml`) and persisted state.
+//! Config file (`~/.config/hyprscreen/config.toml`) and persisted state.
 
 use crate::color::Look;
 use crate::schedule::{Slot, TimeOfDay};
@@ -143,18 +143,18 @@ fn env_dir(var: &str, fallback: &str) -> PathBuf {
 }
 
 pub fn config_path() -> PathBuf {
-    env_dir("XDG_CONFIG_HOME", ".config").join("hyperscreen/config.toml")
+    env_dir("XDG_CONFIG_HOME", ".config").join("hyprscreen/config.toml")
 }
 
 pub fn state_path() -> PathBuf {
-    env_dir("XDG_STATE_HOME", ".local/state").join("hyperscreen/state.json")
+    env_dir("XDG_STATE_HOME", ".local/state").join("hyprscreen/state.json")
 }
 
 pub fn socket_path() -> PathBuf {
     match std::env::var_os("XDG_RUNTIME_DIR") {
-        Some(d) if !d.is_empty() => PathBuf::from(d).join("hyperscreen.sock"),
+        Some(d) if !d.is_empty() => PathBuf::from(d).join("hyprscreen.sock"),
         _ => PathBuf::from("/tmp").join(format!(
-            "hyperscreen-{}.sock",
+            "hyprscreen-{}.sock",
             std::env::var("USER").unwrap_or_default()
         )),
     }

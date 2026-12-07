@@ -154,7 +154,7 @@ impl Backend {
             .name("wayland".into())
             .spawn(move || loop {
                 if let Err(e) = queue.blocking_dispatch(&mut state) {
-                    eprintln!("hyperscreen: lost the Wayland connection: {e}");
+                    eprintln!("hyprscreen: lost the Wayland connection: {e}");
                     std::process::exit(1);
                 }
             })?;

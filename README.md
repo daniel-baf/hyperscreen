@@ -1,4 +1,4 @@
-# hyperscreen
+# hyprscreen
 
 Brightness and blue-light control for [Hyprland](https://hyprland.org), written in Rust.
 A native GTK4/libadwaita app plus a small daemon, CLI, schedules and a Waybar module. No hyprsunset needed.
@@ -20,18 +20,18 @@ so it works on any monitor, including desktop screens with no backlight, and cos
 Arch Linux (builds the latest `main`):
 
 ```sh
-git clone https://github.com/daniel-baf/hyperscreen
-cd hyperscreen/packaging/aur/hyperscreen-git
+git clone https://github.com/daniel-baf/hyprscreen
+cd hyprscreen/packaging/aur/hyprscreen-git
 makepkg -si
 ```
 
 From source (needs `gtk4` and `libadwaita`; add `--no-default-features` for daemon + CLI only):
 
 ```sh
-cargo install --git https://github.com/daniel-baf/hyperscreen
+cargo install --git https://github.com/daniel-baf/hyprscreen
 ```
 
-Then open **Hyperscreen** from your launcher (or run `hyperscreen-gui`). The app starts the daemon for you; to have
+Then open **Hyprscreen** from your launcher (or run `hyprscreen-gui`). The app starts the daemon for you; to have
 it running from login, see below.
 
 Requires Hyprland with `hyprland_ctm_control_v1` (≥ 0.41). **Do not run hyprsunset at the same time**: only one client may own the
@@ -41,32 +41,32 @@ Start it with Hyprland:
 
 ```lua
 -- hyprland.lua (inside your autostart block)
-hl.exec_cmd("hyperscreen daemon")
+hl.exec_cmd("hyprscreen daemon")
 ```
 ```ini
 # hyprland.conf
-exec-once = hyperscreen daemon
+exec-once = hyprscreen daemon
 ```
 
 ## Usage
 
 ```sh
-hyperscreen status [--json | --waybar]
-hyperscreen set -t 4000 -b 80     # fixed look until `auto`
-hyperscreen brightness +5         # also: 70, -5
-hyperscreen temp -250             # also: 4500, +250
-hyperscreen off                   # neutral screen
-hyperscreen toggle                # off <-> auto
-hyperscreen auto                  # follow the schedule (alias: on)
+hyprscreen status [--json | --waybar]
+hyprscreen set -t 4000 -b 80     # fixed look until `auto`
+hyprscreen brightness +5         # also: 70, -5
+hyprscreen temp -250             # also: 4500, +250
+hyprscreen off                   # neutral screen
+hyprscreen toggle                # off <-> auto
+hyprscreen auto                  # follow the schedule (alias: on)
 
-hyperscreen schedule list
-hyperscreen schedule add --from 20:00 --to 07:00 -t 4500 -b 90
-hyperscreen schedule edit 1 --from 21:00 -b 80   # change only what you pass
-hyperscreen schedule remove 1
-hyperscreen schedule clear
+hyprscreen schedule list
+hyprscreen schedule add --from 20:00 --to 07:00 -t 4500 -b 90
+hyprscreen schedule edit 1 --from 21:00 -b 80   # change only what you pass
+hyprscreen schedule remove 1
+hyprscreen schedule clear
 ```
 
-First run writes `~/.config/hyperscreen/config.toml` with a night slot you can edit (`hyperscreen reload` to apply):
+First run writes `~/.config/hyprscreen/config.toml` with a night slot you can edit (`hyprscreen reload` to apply):
 
 ```toml
 fade_secs = 3.0     # fade when a slot starts/ends
@@ -83,13 +83,13 @@ Outside every slot the screen is neutral. If slots overlap, the first one listed
 ## Waybar
 
 ```jsonc
-"custom/hyperscreen": {
-  "exec": "hyperscreen status --waybar",
+"custom/hyprscreen": {
+  "exec": "hyprscreen status --waybar",
   "return-type": "json",
   "interval": 5,
-  "on-click": "hyperscreen toggle",
-  "on-scroll-up": "hyperscreen brightness +5",
-  "on-scroll-down": "hyperscreen brightness -5"
+  "on-click": "hyprscreen toggle",
+  "on-scroll-up": "hyprscreen brightness +5",
+  "on-scroll-down": "hyprscreen brightness -5"
 }
 ```
 
@@ -99,7 +99,7 @@ CSS classes: `night`, `idle`, `manual`, `off`, `offline`.
 
 The daemon binds `hyprland_ctm_control_manager_v1` and every `wl_output`, then sends a diagonal 3×3 matrix
 (per-channel gain = black-body ratio for the temperature × brightness). The CLI talks to it as line-delimited JSON
-over `$XDG_RUNTIME_DIR/hyperscreen.sock`, so other front-ends can drive it too. If the daemon dies, the compositor
+over `$XDG_RUNTIME_DIR/hyprscreen.sock`, so other front-ends can drive it too. If the daemon dies, the compositor
 resets the screen to neutral by itself.
 
 ## Development

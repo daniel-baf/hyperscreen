@@ -72,7 +72,7 @@ pub fn call(req: &Request) -> Result<Response> {
     let path = socket_path();
     let mut stream = UnixStream::connect(&path).with_context(|| {
         format!(
-            "cannot reach the hyperscreen daemon at {} (is `hyperscreen daemon` running?)",
+            "cannot reach the hyprscreen daemon at {} (is `hyprscreen daemon` running?)",
             path.display()
         )
     })?;

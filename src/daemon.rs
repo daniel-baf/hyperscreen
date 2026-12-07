@@ -55,7 +55,7 @@ fn serve(stream: UnixStream, tx: &Sender<Msg>) -> Result<()> {
 pub fn run() -> Result<()> {
     let sock = socket_path();
     if UnixStream::connect(&sock).is_ok() {
-        bail!("hyperscreen is already running ({})", sock.display());
+        bail!("hyprscreen is already running ({})", sock.display());
     }
     let _ = std::fs::remove_file(&sock); // stale socket from a crashed run
 
@@ -76,7 +76,7 @@ pub fn run() -> Result<()> {
         .spawn(move || {
             for stream in listener.incoming().flatten() {
                 if let Err(e) = serve(stream, &ipc_tx) {
-                    eprintln!("hyperscreen: ipc error: {e:#}");
+                    eprintln!("hyprscreen: ipc error: {e:#}");
                 }
             }
         })?;
@@ -92,7 +92,7 @@ pub fn run() -> Result<()> {
         minute_now(),
         Instant::now(),
     );
-    eprintln!("hyperscreen: running (config: {})", cfg_path.display());
+    eprintln!("hyprscreen: running (config: {})", cfg_path.display());
 
     let mut wake = IDLE_WAKE;
     loop {

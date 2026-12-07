@@ -1,12 +1,12 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
-use hyperscreen::config::{config_path, Config, SlotPatch};
-use hyperscreen::ipc::{call, Request, Response, Status};
-use hyperscreen::schedule::{Slot, TimeOfDay};
+use hyprscreen::config::{config_path, Config, SlotPatch};
+use hyprscreen::ipc::{call, Request, Response, Status};
+use hyprscreen::schedule::{Slot, TimeOfDay};
 
 #[derive(Parser)]
 #[command(
-    name = "hyperscreen",
+    name = "hyprscreen",
     version,
     about = "Brightness and blue-light control for Hyprland, with schedules"
 )]
@@ -17,7 +17,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// Run the daemon (start it from Hyprland: exec-once = hyperscreen daemon)
+    /// Run the daemon (start it from Hyprland: exec-once = hyprscreen daemon)
     Daemon,
     /// Show the current state
     Status {
@@ -140,7 +140,7 @@ fn describe(s: &Status) -> String {
 fn waybar(s: Option<&Status>) -> serde_json::Value {
     match s {
         None => {
-            serde_json::json!({"text": "\u{f0599}?", "tooltip": "hyperscreen daemon not running", "class": "offline"})
+            serde_json::json!({"text": "\u{f0599}?", "tooltip": "hyprscreen daemon not running", "class": "offline"})
         }
         Some(s) => {
             let (icon, class) = match (s.mode.as_str(), s.active) {
@@ -258,7 +258,7 @@ fn schedule(action: ScheduleCmd) -> Result<()> {
 fn run() -> Result<()> {
     let cli = Cli::parse();
     let req = match cli.cmd {
-        Cmd::Daemon => return hyperscreen::daemon::run(),
+        Cmd::Daemon => return hyprscreen::daemon::run(),
         Cmd::ConfigPath => {
             println!("{}", config_path().display());
             return Ok(());
@@ -325,7 +325,7 @@ fn run() -> Result<()> {
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("hyperscreen: {e:#}");
+        eprintln!("hyprscreen: {e:#}");
         std::process::exit(1);
     }
 }

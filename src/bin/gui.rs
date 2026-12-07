@@ -1,15 +1,15 @@
-//! Native GTK4/libadwaita window for hyperscreen. Talks to the daemon over the same socket as the CLI.
+//! Native GTK4/libadwaita window for hyprscreen. Talks to the daemon over the same socket as the CLI.
 
 use adw::prelude::*;
 use gtk::glib;
-use hyperscreen::color::{MAX_BRIGHTNESS, MAX_TEMP, MIN_BRIGHTNESS, MIN_TEMP};
-use hyperscreen::config::{Config, SlotPatch};
-use hyperscreen::ipc::{call, Request, Status};
-use hyperscreen::schedule::{Slot, TimeOfDay};
+use hyprscreen::color::{MAX_BRIGHTNESS, MAX_TEMP, MIN_BRIGHTNESS, MIN_TEMP};
+use hyprscreen::config::{Config, SlotPatch};
+use hyprscreen::ipc::{call, Request, Status};
+use hyprscreen::schedule::{Slot, TimeOfDay};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-const APP_ID: &str = "dev.hyperscreen.Hyperscreen";
+const APP_ID: &str = "dev.hyprscreen.Hyprscreen";
 
 struct Ui {
     window: adw::ApplicationWindow,
@@ -34,10 +34,10 @@ fn main() -> glib::ExitCode {
 fn start_daemon() {
     let exe = std::env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("hyperscreen")));
+        .and_then(|p| p.parent().map(|d| d.join("hyprscreen")));
     let cmd = exe
         .filter(|p| p.exists())
-        .unwrap_or_else(|| "hyperscreen".into());
+        .unwrap_or_else(|| "hyprscreen".into());
     let _ = std::process::Command::new(cmd)
         .arg("daemon")
         .stdin(std::process::Stdio::null())
@@ -126,7 +126,7 @@ fn build(app: &adw::Application) {
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title("Hyperscreen")
+        .title("Hyprscreen")
         .default_width(480)
         .default_height(680)
         .content(&toolbar)
@@ -242,7 +242,7 @@ fn apply_status(ui: &Rc<Ui>, status: Option<&Status>) {
     ui.updating.set(true);
     match status {
         None => {
-            ui.banner.set_title("The hyperscreen daemon is not running");
+            ui.banner.set_title("The hyprscreen daemon is not running");
             ui.banner.set_button_label(Some("Start"));
             ui.banner.set_revealed(true);
             ui.enabled.set_sensitive(false);
@@ -277,7 +277,7 @@ fn apply_status(ui: &Rc<Ui>, status: Option<&Status>) {
 }
 
 fn toast(ui: &Rc<Ui>, msg: &str) {
-    let d = adw::AlertDialog::new(Some("Hyperscreen"), Some(msg));
+    let d = adw::AlertDialog::new(Some("Hyprscreen"), Some(msg));
     d.add_response("ok", "OK");
     d.present(Some(&ui.window));
 }
@@ -286,7 +286,7 @@ fn rebuild_slots(ui: &Rc<Ui>) {
     for w in ui.slot_rows.borrow_mut().drain(..) {
         ui.slots_group.remove(&w);
     }
-    let cfg = Config::load(&hyperscreen::config::config_path()).unwrap_or_default();
+    let cfg = Config::load(&hyprscreen::config::config_path()).unwrap_or_default();
     let mut rows = ui.slot_rows.borrow_mut();
     if cfg.slots.is_empty() {
         let row = adw::ActionRow::builder()
@@ -334,7 +334,7 @@ fn rebuild_slots(ui: &Rc<Ui>) {
 
 /// Load → mutate → save → tell the daemon → redraw.
 fn edit_config(ui: &Rc<Ui>, f: impl FnOnce(&mut Config)) {
-    let path = hyperscreen::config::config_path();
+    let path = hyprscreen::config::config_path();
     let result = Config::load(&path).and_then(|mut cfg| {
         f(&mut cfg);
         cfg.save(&path)
@@ -450,7 +450,7 @@ fn slot_dialog(ui: &Rc<Ui>, existing: Option<(usize, Slot)>) {
                                 brightness: Some(slot.brightness),
                             };
                             if let Err(e) = c.edit_slot(i, patch) {
-                                eprintln!("hyperscreen: {e:#}");
+                                eprintln!("hyprscreen: {e:#}");
                             }
                         }
                         Some(_) => {}

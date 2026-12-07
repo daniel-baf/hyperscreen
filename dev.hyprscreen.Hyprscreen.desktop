@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=Hyperscreen
+Name=Hyprscreen
 Comment=Brightness and blue-light control with schedules for Hyprland
-Exec=hyperscreen-gui
+Exec=hyprscreen-gui
 Icon=display-brightness-symbolic
 Terminal=false
 Type=Application
