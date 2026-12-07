@@ -1,7 +1,7 @@
 # hyperscreen
 
 Brightness and blue-light control for [Hyprland](https://hyprland.org), written in Rust.
-One small binary: a daemon, a CLI, schedules and a Waybar module. No hyprsunset needed.
+A native GTK4/libadwaita app plus a small daemon, CLI, schedules and a Waybar module. No hyprsunset needed.
 
 It speaks the compositor's native `hyprland-ctm-control-v1` protocol (the same one hyprsunset uses),
 so it works on any monitor, including desktop screens with no backlight, and costs ~nothing at idle.
@@ -17,11 +17,22 @@ so it works on any monitor, including desktop screens with no backlight, and cos
 
 ## Install
 
+Arch Linux (builds the latest `main`):
+
+```sh
+git clone https://github.com/daniel-baf/hyperscreen
+cd hyperscreen/packaging/aur/hyperscreen-git
+makepkg -si
+```
+
+From source (needs `gtk4` and `libadwaita`; add `--no-default-features` for daemon + CLI only):
+
 ```sh
 cargo install --git https://github.com/daniel-baf/hyperscreen
-# or from a checkout
-cargo install --path .
 ```
+
+Then open **Hyperscreen** from your launcher (or run `hyperscreen-gui`). The app starts the daemon for you; to have
+it running from login, see below.
 
 Requires Hyprland with `hyprland_ctm_control_v1` (≥ 0.41). **Stop hyprsunset first**: only one client may own the
 colour transform, and the daemon will tell you if it is blocked.

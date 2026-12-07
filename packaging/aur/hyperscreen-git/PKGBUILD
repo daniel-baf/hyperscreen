@@ -1,0 +1,33 @@
+# Maintainer: daniel-baf
+pkgname=hyperscreen-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Brightness and blue-light control with schedules for Hyprland (daemon, CLI and GTK app)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/daniel-baf/hyperscreen'
+license=('MIT')
+depends=('gtk4' 'libadwaita' 'hyprland')
+makedepends=('git' 'cargo')
+provides=('hyperscreen')
+conflicts=('hyperscreen' 'hyprsunset')
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd hyperscreen
+  printf '%s.r%s.g%s' "$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)" \
+    "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd hyperscreen
+  cargo build --release --locked
+}
+
+package() {
+  cd hyperscreen
+  install -Dm755 target/release/hyperscreen "$pkgdir/usr/bin/hyperscreen"
+  install -Dm755 target/release/hyperscreen-gui "$pkgdir/usr/bin/hyperscreen-gui"
+  install -Dm644 dev.hyperscreen.Hyperscreen.desktop "$pkgdir/usr/share/applications/dev.hyperscreen.Hyperscreen.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -7,7 +7,23 @@ license = "MIT"
 repository = "https://github.com/daniel-baf/hyperscreen"
 keywords = ["hyprland", "wayland", "night-light", "brightness"]
 
+[features]
+default = ["gui"]
+# Native GTK4/libadwaita window (`hyperscreen-gui`). Build with --no-default-features for daemon + CLI only.
+gui = ["dep:gtk", "dep:adw"]
+
+[[bin]]
+name = "hyperscreen"
+path = "src/main.rs"
+
+[[bin]]
+name = "hyperscreen-gui"
+path = "src/bin/gui.rs"
+required-features = ["gui"]
+
 [dependencies]
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5"], optional = true }
+gtk = { package = "gtk4", version = "0.11", optional = true }
 anyhow = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 clap = { version = "4", features = ["derive"] }

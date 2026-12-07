@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Hyperscreen
+Comment=Brightness and blue-light control with schedules for Hyprland
+Exec=hyperscreen-gui
+Icon=display-brightness-symbolic
+Terminal=false
+Type=Application
+Categories=Utility;GTK;Settings;
+Keywords=Hyprland;Brightness;Night Light;Blue Light;Wayland;
