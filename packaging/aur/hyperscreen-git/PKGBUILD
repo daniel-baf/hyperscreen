@@ -9,7 +9,7 @@ license=('MIT')
 depends=('gtk4' 'libadwaita' 'hyprland')
 makedepends=('git' 'cargo')
 provides=('hyperscreen')
-conflicts=('hyperscreen' 'hyprsunset')
+conflicts=('hyperscreen')
 source=("git+$url.git")
 sha256sums=('SKIP')
 

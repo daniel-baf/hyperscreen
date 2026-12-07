@@ -3,7 +3,7 @@
 use adw::prelude::*;
 use gtk::glib;
 use hyperscreen::color::{MAX_BRIGHTNESS, MAX_TEMP, MIN_BRIGHTNESS, MIN_TEMP};
-use hyperscreen::config::Config;
+use hyperscreen::config::{Config, SlotPatch};
 use hyperscreen::ipc::{call, Request, Status};
 use hyperscreen::schedule::{Slot, TimeOfDay};
 use std::cell::{Cell, RefCell};
@@ -190,7 +190,7 @@ fn build(app: &adw::Application) {
     add_btn.connect_clicked(glib::clone!(
         #[strong]
         ui,
-        move |_| add_slot_dialog(&ui)
+        move |_| slot_dialog(&ui, None)
     ));
 
     rebuild_slots(&ui);
@@ -302,6 +302,15 @@ fn rebuild_slots(ui: &Rc<Ui>) {
             .subtitle(format!("{}K · {}%", slot.temperature, slot.brightness))
             .build();
         row.add_prefix(&gtk::Image::from_icon_name("alarm-symbolic"));
+        row.set_activatable(true);
+        row.set_tooltip_text(Some("Click to edit"));
+        row.connect_activated(glib::clone!(
+            #[strong]
+            ui,
+            #[strong]
+            slot,
+            move |_| slot_dialog(&ui, Some((i, slot.clone())))
+        ));
         let del = gtk::Button::builder()
             .icon_name("user-trash-symbolic")
             .tooltip_text("Remove")
@@ -338,7 +347,20 @@ fn edit_config(ui: &Rc<Ui>, f: impl FnOnce(&mut Config)) {
     refresh(ui);
 }
 
-fn add_slot_dialog(ui: &Rc<Ui>) {
+/// Dialog to add a slot (`existing` = None) or edit slot `existing.0`.
+fn slot_dialog(ui: &Rc<Ui>, existing: Option<(usize, Slot)>) {
+    let (editing, init) = match &existing {
+        Some((i, s)) => (Some(*i), s.clone()),
+        None => (
+            None,
+            Slot {
+                start: TimeOfDay(20 * 60),
+                end: TimeOfDay(7 * 60),
+                temperature: 4500,
+                brightness: 90,
+            },
+        ),
+    };
     let start = adw::EntryRow::builder()
         .title("Start (HH:MM)")
         .text("20:00")
@@ -349,10 +371,10 @@ fn add_slot_dialog(ui: &Rc<Ui>) {
         .build();
     let temp = adw::SpinRow::with_range(MIN_TEMP as f64, MAX_TEMP as f64, 50.0);
     temp.set_title("Temperature (K)");
-    temp.set_value(4500.0);
+    temp.set_value(init.temperature as f64);
     let bright = adw::SpinRow::with_range(MIN_BRIGHTNESS as f64, MAX_BRIGHTNESS as f64, 1.0);
     bright.set_title("Brightness (%)");
-    bright.set_value(90.0);
+    bright.set_value(init.brightness as f64);
     let error = gtk::Label::builder()
         .css_classes(["error"])
         .wrap(true)
@@ -390,7 +412,11 @@ fn add_slot_dialog(ui: &Rc<Ui>) {
     toolbar.add_top_bar(&adw::HeaderBar::new());
     toolbar.set_content(Some(&body));
     let dialog = adw::Dialog::builder()
-        .title("New time slot")
+        .title(if editing.is_some() {
+            "Edit time slot"
+        } else {
+            "New time slot"
+        })
         .content_width(380)
         .child(&toolbar)
         .build();
@@ -415,7 +441,21 @@ fn add_slot_dialog(ui: &Rc<Ui>) {
             match slot {
                 Ok(slot) => {
                     dialog.close();
-                    edit_config(&ui, |c| c.slots.push(slot));
+                    edit_config(&ui, |c| match editing {
+                        Some(i) if i < c.slots.len() => {
+                            let patch = SlotPatch {
+                                start: Some(slot.start),
+                                end: Some(slot.end),
+                                temperature: Some(slot.temperature),
+                                brightness: Some(slot.brightness),
+                            };
+                            if let Err(e) = c.edit_slot(i, patch) {
+                                eprintln!("hyperscreen: {e:#}");
+                            }
+                        }
+                        Some(_) => {}
+                        None => c.slots.push(slot),
+                    });
                 }
                 Err(e) => {
                     error.set_text(&format!("{e:#}"));

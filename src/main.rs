@@ -1,6 +1,6 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
-use hyperscreen::config::{config_path, Config};
+use hyperscreen::config::{config_path, Config, SlotPatch};
 use hyperscreen::ipc::{call, Request, Response, Status};
 use hyperscreen::schedule::{Slot, TimeOfDay};
 
@@ -79,6 +79,19 @@ enum ScheduleCmd {
         temperature: u32,
         #[arg(short, long, default_value_t = 90)]
         brightness: u8,
+    },
+    /// Change an existing slot; only the options you give are changed
+    Edit {
+        /// Slot number from `list`
+        index: usize,
+        #[arg(long)]
+        from: Option<String>,
+        #[arg(long)]
+        to: Option<String>,
+        #[arg(short, long)]
+        temperature: Option<u32>,
+        #[arg(short, long)]
+        brightness: Option<u8>,
     },
     /// Remove a slot by its number from `list`
     Remove { index: usize },
@@ -196,6 +209,34 @@ fn schedule(action: ScheduleCmd) -> Result<()> {
                 slot.brightness
             );
             cfg.slots.push(slot);
+        }
+        ScheduleCmd::Edit {
+            index,
+            from,
+            to,
+            temperature,
+            brightness,
+        } => {
+            if from.is_none() && to.is_none() && temperature.is_none() && brightness.is_none() {
+                bail!("nothing to change: give --from, --to, --temperature or --brightness");
+            }
+            if index == 0 {
+                bail!("slot numbers start at 1");
+            }
+            let patch = SlotPatch {
+                start: from.as_deref().map(TimeOfDay::parse).transpose()?,
+                end: to.as_deref().map(TimeOfDay::parse).transpose()?,
+                temperature,
+                brightness,
+            };
+            cfg.edit_slot(index - 1, patch)?;
+            let s = &cfg.slots[index - 1];
+            println!(
+                "slot {index} is now {}  {}K  {}%",
+                s.label(),
+                s.temperature,
+                s.brightness
+            );
         }
         ScheduleCmd::Remove { index } => {
             if index == 0 || index > cfg.slots.len() {

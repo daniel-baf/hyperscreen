@@ -7,7 +7,7 @@ It speaks the compositor's native `hyprland-ctm-control-v1` protocol (the same o
 so it works on any monitor, including desktop screens with no backlight, and costs ~nothing at idle.
 
 - **Colour temperature** (1000–10000 K, 6500 = neutral) and **brightness** (10–100 %), applied to every output.
-- **Schedules**: time slots in which the filter is on, wrapping past midnight (`20:00-07:00`), with smooth fades.
+- **Schedules** (add, edit, remove from the app or the CLI): time slots in which the filter is on, wrapping past midnight (`20:00-07:00`), with smooth fades.
 - **Manual override** at any time (`set`, `brightness +5`, `toggle`) until you go back to `auto`.
 - Remembers `off` across restarts, hot-reloads the config, re-applies when a monitor is plugged in.
 - JSON status for Waybar or any other UI.
@@ -34,7 +34,7 @@ cargo install --git https://github.com/daniel-baf/hyperscreen
 Then open **Hyperscreen** from your launcher (or run `hyperscreen-gui`). The app starts the daemon for you; to have
 it running from login, see below.
 
-Requires Hyprland with `hyprland_ctm_control_v1` (≥ 0.41). **Stop hyprsunset first**: only one client may own the
+Requires Hyprland with `hyprland_ctm_control_v1` (≥ 0.41). **Do not run hyprsunset at the same time**: only one client may own the
 colour transform, and the daemon will tell you if it is blocked.
 
 Start it with Hyprland:
@@ -61,6 +61,7 @@ hyperscreen auto                  # follow the schedule (alias: on)
 
 hyperscreen schedule list
 hyperscreen schedule add --from 20:00 --to 07:00 -t 4500 -b 90
+hyperscreen schedule edit 1 --from 21:00 -b 80   # change only what you pass
 hyperscreen schedule remove 1
 hyperscreen schedule clear
 ```

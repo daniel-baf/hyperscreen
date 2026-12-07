@@ -40,6 +40,22 @@ impl Config {
         Ok(cfg)
     }
 
+    /// Change fields of slot `index` (0-based). All-or-nothing: an invalid result leaves the slot untouched.
+    pub fn edit_slot(&mut self, index: usize, patch: SlotPatch) -> Result<()> {
+        let Some(current) = self.slots.get(index) else {
+            bail!("no slot {} (there are {})", index + 1, self.slots.len());
+        };
+        let updated = Slot {
+            start: patch.start.unwrap_or(current.start),
+            end: patch.end.unwrap_or(current.end),
+            temperature: patch.temperature.unwrap_or(current.temperature),
+            brightness: patch.brightness.unwrap_or(current.brightness),
+        };
+        updated.validate()?;
+        self.slots[index] = updated;
+        Ok(())
+    }
+
     pub fn validate(&self) -> Result<()> {
         if !(0.0..=60.0).contains(&self.fade_secs) {
             bail!("fade_secs must be between 0 and 60");
@@ -74,6 +90,15 @@ impl Config {
         std::fs::rename(&tmp, path)?;
         Ok(())
     }
+}
+
+/// Fields to change on an existing slot; `None` keeps the current value.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SlotPatch {
+    pub start: Option<TimeOfDay>,
+    pub end: Option<TimeOfDay>,
+    pub temperature: Option<u32>,
+    pub brightness: Option<u8>,
 }
 
 /// What the daemon is currently doing. Persisted so `off` survives restarts.
@@ -189,6 +214,51 @@ mod tests {
         assert_eq!(cfg, Config::default());
         assert!(path.exists());
         assert!(!path.with_extension("toml.tmp").exists());
+    }
+
+    #[test]
+    fn edit_slot_changes_only_given_fields() {
+        let mut cfg = Config::default();
+        cfg.edit_slot(
+            0,
+            SlotPatch {
+                brightness: Some(60),
+                end: Some(TimeOfDay(6 * 60)),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let s = &cfg.slots[0];
+        assert_eq!(
+            (s.start, s.end, s.temperature, s.brightness),
+            (TimeOfDay(20 * 60), TimeOfDay(6 * 60), 4500, 60)
+        );
+    }
+
+    #[test]
+    fn edit_slot_is_all_or_nothing_and_checks_index() {
+        let mut cfg = Config::default();
+        let before = cfg.clone();
+        assert!(cfg
+            .edit_slot(
+                0,
+                SlotPatch {
+                    temperature: Some(50),
+                    ..Default::default()
+                }
+            )
+            .is_err());
+        assert!(cfg
+            .edit_slot(
+                0,
+                SlotPatch {
+                    end: Some(TimeOfDay(20 * 60)),
+                    ..Default::default()
+                }
+            )
+            .is_err());
+        assert!(cfg.edit_slot(3, SlotPatch::default()).is_err());
+        assert_eq!(cfg, before);
     }
 
     #[test]
